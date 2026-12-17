@@ -32,7 +32,7 @@ make build
 | `-w` | `--timeout` | 连接超时（毫秒） | 1000 |
 | | `--dns-timeout` | DNS 解析超时（毫秒） | 1500 |
 | `-s` | `--dns-server` | 指定 DNS 服务器 | 系统默认 |
-| | `--color` | 启用彩色输出 | 开启 |
+| | `--color` | 强制启用彩色输出 | 自动检测 |
 | | `--no-color` | 关闭彩色输出 | — |
 | | `--chinese` / `--cn` | 以中文输出 | 关闭 |
 | `-L` | `--lang` | 输出语言：`en` 或 `zh` | `en` |
@@ -103,7 +103,7 @@ TCPING openlxmp.com (1.2.3.4) 使用 TCP 端口 443
 
 ## 环境变量
 
-- `NO_COLOR`：设置后自动关闭彩色输出，等价于 `--no-color`。
+- `NO_COLOR`：设置后自动关闭彩色输出，等价于 `--no-color`（显式加 `--color` 可覆盖它）。
 
 ## 交叉编译
 
@@ -124,4 +124,4 @@ make release     # 输出 bin/ 下全部平台与架构的二进制
 - `auto` 模式同时查询 A 与 AAAA 记录，优先选用 IPv4 以获得最广泛的兼容性；如需指定协议请使用 `-4` / `-6`。
 - `stddev` 为延迟总体标准差，与系统 `ping` 口径一致；`jitter` 为相邻 RTT 差值绝对值的平均值，在详细模式（`-v`）下显示。
 - 当目标是域名且指定了自定义 DNS 服务器时，测试开始前会提示所用的 DNS 服务器与解析出的 IP。
-- 彩色输出使用 ANSI 转义序列，建议在 Windows Terminal、iTerm2 等现代终端中使用。
+- 彩色输出使用 ANSI 转义序列。颜色会自动检测：Unix 终端默认开启；传统 Windows `cmd.exe` 会尝试启用虚拟终端模式，失败则自动关闭，避免输出乱码方框。在 Windows Terminal、PowerShell 7、iTerm2 等现代终端下可正常显示颜色；如需强制开启用 `--color`，关闭用 `--no-color`。

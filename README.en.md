@@ -30,7 +30,7 @@ make build
 | `-w` | `--timeout` | Connection timeout (ms) | 1000 |
 | | `--dns-timeout` | DNS resolution timeout (ms) | 1500 |
 | `-s` | `--dns-server` | DNS server to use | system default |
-| | `--color` | Enable colored output | on |
+| | `--color` | Force colored output on | auto-detected |
 | | `--no-color` | Disable colored output | — |
 | | `--chinese` / `--cn` | Print output in Chinese | off |
 | `-L` | `--lang` | Output language: `en` or `zh` | `en` |
@@ -102,7 +102,7 @@ TCPING openlxmp.com (1.2.3.4) 使用 TCP 端口 443
 
 ## Environment Variables
 
-- `NO_COLOR`: when set, colored output is disabled (equivalent to `--no-color`).
+- `NO_COLOR`: when set, colored output is disabled (equivalent to `--no-color`); an explicit `--color` overrides it.
 
 ## Cross-Compilation
 
@@ -123,6 +123,6 @@ Binaries are named `tcping-<os>-<arch>` (with `.exe` on Windows). The unsuffixed
 - Auto mode queries both A and AAAA records and prefers IPv4 for the widest compatibility. Use `-4` / `-6` to force a protocol.
 - `stddev` is the population standard deviation of the RTT samples, matching the convention used by `ping`. `jitter` is the mean absolute difference between consecutive RTTs and is shown in verbose mode (`-v`).
 - When the target is a domain name and a custom DNS server is specified, a resolution notice (DNS server and resolved IP) is printed before probing begins.
-- Colored output uses ANSI escape sequences; modern terminals such as Windows Terminal and iTerm2 are recommended.
+- Colored output uses ANSI escape sequences and is auto-detected: enabled on Unix terminals; on the legacy Windows `cmd.exe` the tool tries to enable virtual terminal mode and falls back to no color if unsupported, so stray escape-code boxes never appear. Modern terminals (Windows Terminal, PowerShell 7, iTerm2) show colors correctly. Use `--color` to force on or `--no-color` to force off.
 
 [中文文档](README.md)

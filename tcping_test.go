@@ -193,6 +193,30 @@ func TestLanguageFlags(t *testing.T) {
 	}
 }
 
+func TestColorFlags(t *testing.T) {
+	cases := []struct {
+		args        []string
+		wantColor   bool
+		wantColorSet bool
+	}{
+		{[]string{"example.com"}, defaultColorEnabled(), false},
+		{[]string{"--color", "example.com"}, true, true},
+		{[]string{"--no-color", "example.com"}, false, true},
+		{[]string{"--no-color", "--color", "example.com"}, true, true},
+	}
+	for _, tc := range cases {
+		c, err := parseArgs(tc.args)
+		if err != nil {
+			t.Errorf("parseArgs(%v): %v", tc.args, err)
+			continue
+		}
+		if c.color != tc.wantColor || c.colorSet != tc.wantColorSet {
+			t.Errorf("parseArgs(%v): color=%v colorSet=%v, want %v/%v",
+				tc.args, c.color, c.colorSet, tc.wantColor, tc.wantColorSet)
+		}
+	}
+}
+
 func TestStddev(t *testing.T) {
 	s := newStatistics()
 	for _, d := range []time.Duration{10, 20, 10, 20} {

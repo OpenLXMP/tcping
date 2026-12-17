@@ -20,6 +20,7 @@ type config struct {
 	dnsTimeout  time.Duration
 	dnsServer   string
 	color       bool
+	colorSet    bool // whether --color/--no-color was explicitly given
 	verbose     bool
 	timestamp   bool
 	chinese     bool
@@ -77,8 +78,9 @@ Options:
       --dns-timeout MS    DNS resolution timeout (default: 1500)
   -s, --dns-server S      DNS server: 1.1.1.1, 8.8.8.8:53, udp://,
                           tcp://, tls:// (DoT), https:// (DoH)
-      --color             enable colored output (default)
+      --color             force colored output on
       --no-color          disable colored output (or set NO_COLOR)
+                          (auto-detected: off on legacy Windows console)
       --chinese, --cn     print output in Chinese (default: English)
   -L, --lang LANG         output language: en or zh (default: en)
   -v, --verbose           verbose mode (jitter and connection details)
@@ -113,8 +115,9 @@ const helpTextZH = `tcping - 轻量级 TCP 连接测试工具 (v1.0.0)
       --dns-timeout MS    DNS 解析超时（毫秒），默认 1500
   -s, --dns-server S      DNS 服务器；支持 1.1.1.1、8.8.8.8:53、
                           udp://、tcp://、tls://(DoT)、https://(DoH)
-      --color             启用彩色输出（默认）
+      --color             强制启用彩色输出
       --no-color          关闭彩色输出（也可用 NO_COLOR 环境变量）
+                          （自动检测：传统 Windows 控制台下默认关闭）
       --chinese, --cn     以中文输出（默认英文）
   -L, --lang LANG         输出语言：en 或 zh（默认 en）
   -v, --verbose           详细模式（含抖动与连接信息）
@@ -176,7 +179,12 @@ func main() {
 		return
 	}
 
-	p := painter{enabled: c.color && os.Getenv("NO_COLOR") == ""}
+	// An explicit --color always wins; otherwise NO_COLOR disables colors.
+	colorOn := c.color
+	if !c.colorSet && os.Getenv("NO_COLOR") != "" {
+		colorOn = false
+	}
+	p := painter{enabled: colorOn}
 	resolver := newDNSResolver(c.dnsServer, c.dnsTimeout)
 	ip, err := resolveTarget(c.host, c.family, resolver, c.dnsTimeout, c)
 	if err != nil {
@@ -195,7 +203,7 @@ func parseArgs(args []string) (*config, error) {
 		interval:   1000 * time.Millisecond,
 		timeout:    1000 * time.Millisecond,
 		dnsTimeout: 1500 * time.Millisecond,
-		color:      true,
+		color:      defaultColorEnabled(),
 		chinese:    detectChinese(args),
 	}
 	var positional []string
@@ -347,8 +355,10 @@ func applyBool(c *config, key string) {
 		c.family = 6
 	case "color":
 		c.color = true
+		c.colorSet = true
 	case "nocolor":
 		c.color = false
+		c.colorSet = true
 	case "verbose":
 		c.verbose = true
 	case "timestamp":
