@@ -1,0 +1,10 @@
+# Build output
+bin/
+dist/
+tcping
+
+# macOS
+.DS_Store
+
+# Local archives
+*.zip
